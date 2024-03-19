@@ -1,0 +1,64 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+use yii\base\Model;
+
+/**
+ * SignUpForm is the model behind the sign up form.
+ *
+ */
+class SignUpForm extends Model
+{
+    
+    public $first_name;
+    public $last_name;
+
+    public $email;
+
+    public $gender;
+
+    public $password;
+    public $confirm_password;
+
+    public $terms;
+
+
+
+
+    /**
+     * @return array the validation rules.
+     */
+    public function rules()
+    {
+        return [
+            [['email', 'password', 'first_name', 'last_name', 'gender', 'confirm_password'], 'required'],
+            ['email', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email'],    
+            ['password', 'compare', 'compareAttribute' => 'confirm_password'],
+        ];
+    }
+
+    public function signup() {
+        if ($this->validate()) {
+            $user = new User();
+            $user->username = $this->email;
+            $user->email = $this->email;
+            $user->first_name = $this->first_name;
+            $user->last_name = $this->last_name;
+            $user->gender = $this->gender;
+            $user->setPassword($this->password);
+            $user->generateAuthKey();
+
+            if ($user->save()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+  
+
+   
+}
