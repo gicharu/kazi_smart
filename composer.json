@@ -22,7 +22,13 @@
         "yiisoft/user": "^2.1",
         "yiisoft/yii2-httpclient": "^2.0",
         "thamtech/yii2-uuid": "^1.2",
-        "gicharu/yii2-formwizard": "dev-master"
+        "gicharu/yii2-formwizard": "dev-master",
+        "exocet/yii2-upload-file-behavior": "^1.0",
+        "kartik-v/yii2-widgets": "*",
+        "kartik-v/yii2-builder": "@dev",
+        "kartik-v/yii2-helpers": "dev-master",
+        "gicharu/yii2-cart": "*",
+        "ruskid/yii2-csv-importer": "dev-master"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",
@@ -76,6 +82,12 @@
             "type": "vcs",
             "url": "git@github.com:gicharu/yii2-formwizard.git"
         },
+
+        {
+            "type": "vcs",
+            "url": "git@github.com:gicharu/yii2-cart.git"
+        },
+
         {
             "type": "composer",
             "url": "https://asset-packagist.org"

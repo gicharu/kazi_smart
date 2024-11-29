@@ -55,7 +55,7 @@ $this->title = 'Sign In';
                             </div>
                             <div class="text-center">
                                 <!-- <button type="button" class="btn btn-lg btn-primary btn-lg w-100 mt-4 mb-0">Sign in</button> -->
-                                <?= Html::submitButton('Login', ['class' => 'btn btn-lg btn-primary btn-lg w-100 mt-4 mb-0', 'name' => 'login-button']) ?>
+                                <?= Html::submitButton('Login', ['class' => 'btn btn-lg btn-success btn-lg w-100 mt-4 mb-0', 'name' => 'login-button']) ?>
 
                             </div>
                             <?php ActiveForm::end(); ?>
@@ -63,7 +63,7 @@ $this->title = 'Sign In';
                         <div class="card-footer text-center pt-0 px-lg-2 px-1">
                             <p class="mb-4 text-sm mx-auto">
                                 Don't have an account?
-                                <a href="/signup" class="text-primary text-gradient font-weight-bold">Sign up</a>
+                                <a href="/signup" class="text-success text-gradient font-weight-bold">Sign up</a>
                             </p>
                         </div>
                     </div>

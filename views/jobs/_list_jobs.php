@@ -1,5 +1,6 @@
 <?php
 
+use kartik\helpers\Enum;
 use yii\bootstrap5\Html;
 use yii\helpers\Inflector;
 use yii\helpers\Url;
@@ -28,16 +29,16 @@ use yii\helpers\Url;
         </div>
         <div class="col-sm-12 col-md-4 d-flex flex-column align-items-start align-items-md-end justify-content-center">
             <div class="d-flex mb-3">
-                <a class="btn btn-success me-2" href="<?= Url::to('job/queue') ?>">Apply for me</a>
+                <a class="btn me-2 btn-secondary" data-method="post" href="<?= Url::to(['/jobs/add-to-cart/', 'jobId' => $model->job_id]) ?>">Apply for me</a>
                 <a class="btn btn-primary" href="<?= $model->url ?>" target="_blank">Apply Now</a>
             </div>
             <?php
             $dateTime = new DateTime("@{$model->published_on}");
-            $today = new DateTime();
-            $duration = $today->diff($dateTime);
+            // $today = new DateTime();
+            // $duration = $today->diff($dateTime);
             ?>
             <small class="text-truncate"><i class="far fa-calendar-alt text-primary me-2"></i>
-                <?= Yii::$app->formatter->asDuration($duration) ?>
+                <?= Enum::titleize(Enum::timeElapsed($dateTime->format('c'))) ?>
             </small>
         </div>
     </div>

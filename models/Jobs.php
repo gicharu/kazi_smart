@@ -2,9 +2,10 @@
 
 namespace app\models;
 
-use app\components\UuidBehaviour;
+use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
+use yii2mod\cart\models\CartItemInterface;
 
 /**
  * This is the model class for table "jobs".
@@ -29,23 +30,39 @@ use yii\behaviors\TimestampBehavior;
  * @property JobCategories $jobCategory
  * @property JobsApplied $jobsApplied
  */
-class Jobs extends \yii\db\ActiveRecord
+class Jobs extends \yii\db\ActiveRecord implements CartItemInterface
 {
     public function behaviors() {
         return [
             TimestampBehavior::class,
             [
-                'class' => UuidBehaviour::class,
+                'class' => UuidBehavior::class,
                 'uuidAttribute' => 'job_id'
             ]
         ];
     }
+
     /**
      * {@inheritdoc}
      */
     public static function tableName()
     {
         return 'jobs';
+    }
+
+    public function getPrice(): int
+    {
+        return 500;
+    }
+
+    public function getLabel()
+    {
+        return $this->title;
+    }
+
+    public function getUniqueId()
+    {
+        return $this->id;
     }
 
     /**

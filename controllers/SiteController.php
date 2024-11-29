@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\JobCategories;
 use app\models\Jobs;
 use app\models\search\JobsSearch;
+use app\models\User;
 use Yii;
 use yii\db\Query;
 use yii\filters\AccessControl;
@@ -21,28 +22,28 @@ class SiteController extends BaseController
     /**
      * {@inheritdoc}
      */
-    // public function behaviors()
-    // {
-    //     return [
-    //         'access' => [
-    //             'class' => AccessControl::class,
-    //             'only' => ['logout'],
-    //             'rules' => [
-    //                 [
-    //                     'actions' => ['logout'],
-    //                     'allow' => true,
-    //                     'roles' => ['@'],
-    //                 ],
-    //             ],
-    //         ],
-    //         'verbs' => [
-    //             'class' => VerbFilter::class,
-    //             'actions' => [
-    //                 'logout' => ['post'],
-    //             ],
-    //         ],
-    //     ];
-    // }
+    public function behaviors()
+    {
+        return [
+            'access' => [
+                'class' => AccessControl::class,
+                'only' => ['logout'],
+                'rules' => [
+                    [
+                        'actions' => ['logout'],
+                        'allow' => true,
+                        'roles' => ['@'],
+                    ],
+                ],
+            ],
+            'verbs' => [
+                'class' => VerbFilter::class,
+                'actions' => [
+                    'logout' => ['post'],
+                ],
+            ],
+        ];
+    }
 
     /**
      * {@inheritdoc}
@@ -71,6 +72,7 @@ class SiteController extends BaseController
             ->select(['jc.id', 'jc.icon', 'jc.name', 'COUNT(j.id) as job_count'])
             ->from(['jc' => JobCategories::tableName()])
             ->leftJoin(['j' => Jobs::tableName()], 'jc.id = j.job_category_id')
+//            ->where(['>=', 'j.published_on', strtotime('-2 week')])
             ->groupBy(['jc.id', 'jc.name'])
             ->orderBy('RAND()')
             ->limit(8)
@@ -96,7 +98,14 @@ class SiteController extends BaseController
 
         $model = new LoginForm();
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->goBack();
+            $route = 'dashboard/index';
+            $status = Yii::$app->user->identity->status;
+            if (isset(User::PROFILE_STATUS[$status])) {
+                $route = ['profile/index', '#' => 'step-' . User::PROFILE_STATUS[$status]['step']];
+                Yii::$app->session->setFlash('warning', 'Complete your profile to get a better experience');
+            }
+
+            return $this->redirect($route);
         }
 
         $model->password = '';
@@ -114,7 +123,8 @@ class SiteController extends BaseController
 
         $model = new SignUpForm();
         if ($model->load(Yii::$app->request->post()) && $model->signup()) {
-            return $this->redirect(['/dashboard/index']);
+            
+            return $this->redirect(['/site/login']);
         }
 
         $model->password = '';
@@ -162,7 +172,7 @@ class SiteController extends BaseController
      */
     public function actionAbout()
     {
-        $this->layout = 'argon';
+//        $this->layout = 'argon';
         return $this->render('about');
     }
 }

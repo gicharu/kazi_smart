@@ -2,7 +2,7 @@
 
 namespace app\models;
 
-use app\components\UuidBehaviour;
+use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 
@@ -29,7 +29,7 @@ class Experience extends \yii\db\ActiveRecord
         return [
             TimestampBehavior::class,
             [
-                'class' => UuidBehaviour::class,
+                'class' => UuidBehavior::class,
                 'uuidAttribute' => 'experience_id'
             ]
         ];
@@ -50,13 +50,20 @@ class Experience extends \yii\db\ActiveRecord
         return [
             [['experience_id', 'resume_id', 'organization_name', 'from', 'to'], 'required'],
             [['resume_id', 'created_at', 'updated_at'], 'integer'],
-            [['from', 'to'], 'safe'],
-            [['deliverables', 'skills'], 'string'],
+            [['from', 'to'], 'date', 'format' => 'php:m-Y'],
+            ['to', 'date', 'maxString' => date('Y-m-d')],
+            [['deliverables'], 'string'],
+            ['skills', 'each', 'rule' => ['string']],
             [['experience_id'], 'string', 'max' => 255],
             [['organization_name'], 'string', 'max' => 200],
             [['experience_id'], 'unique'],
             [['resume_id'], 'exist', 'skipOnError' => true, 'targetClass' => Resume::class, 'targetAttribute' => ['resume_id' => 'id']],
         ];
+    }
+
+    public function beforeValidate() {
+        $this->skills = json_encode($this->skills);
+        return parent::beforeValidate();
     }
 
     /**

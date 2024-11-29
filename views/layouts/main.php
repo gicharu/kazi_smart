@@ -54,6 +54,7 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
                     ['label' => 'Home', 'url' => ['/site/index']],
                     ['label' => 'About', 'url' => ['/site/about']],
                     ['label' => 'Jobs', 'url' => ['/jobs/index']],
+                    ['label' => 'Dashboard', 'url' => ['/dashboard/index'], 'visible' => !Yii::$app->user->isGuest],
                     ['label' => 'Contact', 'url' => ['/site/contact']],
                     Yii::$app->user->isGuest
                         ? ['label' => 'Login <i class="fa fa-arrow-right ms-3"></i>', 'url' => ['/site/login'], 'linkOptions' => [
@@ -62,7 +63,7 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
                         : '<li class="nav-item">'
                         . Html::beginForm(['/site/logout'])
                         . Html::submitButton(
-                            'Logout (' . Yii::$app->user->identity->username . ')',
+                            'Logout (' . Yii::$app->user->identity->first_name . ')',
                             ['class' => 'nav-link btn btn-link logout']
                         )
                         . Html::endForm()
@@ -72,26 +73,27 @@ $this->registerLinkTag(['rel' => 'icon', 'type' => 'image/x-icon', 'href' => Yii
             NavBar::end();
             ?>
 
-        <main id="main" class="flex-shrink-0" role="main">
-            <div class="container-fluid p-0">
+<!--        <main id="main" class="flex-shrink-0" role="main">-->
+<!--            <div class="container-fluid p-0">-->
                 <?php if (!empty($this->params['breadcrumbs'])) : ?>
                     <!-- <?= Breadcrumbs::widget(['links' => $this->params['breadcrumbs']]) ?> -->
                 <?php endif ?>
                 <?= Alert::widget() ?>
                 <?= $content ?>
-            </div>
-        </main>
+<!--            </div>-->
+<!--        </main>-->
 
 
 
 
         <!-- Back to Top -->
+<!--        <div class="container-fluid bg-dark text-white-50 footer pt-5 mt-5 wow fadeIn">-->
         <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
         <footer id="footer" class="mt-auto py-3 bg-light">
             <div class="container">
                 <div class="row text-muted">
-                    <div class="col-md-6 text-center text-md-start">&copy;<?= Yii::$app->name . ' ' . date('Y') ?></div>
-                    <div class="col-md-6 text-center text-md-end"><?= Yii::powered() ?></div>
+                    <div class="col-md-6 text-center text-md-start">&copy; <?= Yii::$app->name . ' ' . date('Y') ?></div>
+                    <div class="col-md-6 text-center text-md-end">Powered By Mnemonics Systems</div>
                 </div>
             </div>
         </footer>

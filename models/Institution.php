@@ -2,7 +2,7 @@
 
 namespace app\models;
 
-use app\components\UuidBehaviour;
+use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 
@@ -31,7 +31,7 @@ class Institution extends \yii\db\ActiveRecord
         return [
             TimestampBehavior::class,
             [
-                'class' => UuidBehaviour::class,
+                'class' => UuidBehavior::class,
                 'uuidAttribute' => 'institution_id'
             ]
         ];

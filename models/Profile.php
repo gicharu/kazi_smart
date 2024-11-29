@@ -2,9 +2,10 @@
 
 namespace app\models;
 
-use app\components\UuidBehaviour;
+use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
+
 
 /**
  * This is the model class for table "profile".
@@ -13,8 +14,11 @@ use yii\behaviors\TimestampBehavior;
  * @property string $profile_id
  * @property string $first_name
  * @property string $surname
- * @property string $gender
  * @property int $user_id
+ * @property int|null $phone_number
+ * @property string|null $city
+ * @property string|null $county
+ * @property string|null $country
  * @property int|null $created_at
  * @property int|null $updated_at
  *
@@ -22,15 +26,7 @@ use yii\behaviors\TimestampBehavior;
  */
 class Profile extends \yii\db\ActiveRecord
 {
-    public function behaviors() {
-        return [
-            TimestampBehavior::class,
-            [
-                'class' => UuidBehaviour::class,
-                'uuidAttribute' => 'profile_id'
-            ]
-        ];
-    }
+    public $primaryKey = 'id';
     /**
      * {@inheritdoc}
      */
@@ -39,17 +35,31 @@ class Profile extends \yii\db\ActiveRecord
         return 'profile';
     }
 
+    public function behaviors() { 
+        return [ 
+            TimestampBehavior::class, 
+            [ 
+                'class' => UuidBehavior::class, 
+                'uuidAttribute' => 'profile_id' 
+            ] 
+        ]; 
+    }
+
+
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['profile_id', 'first_name', 'surname', 'gender', 'user_id'], 'required'],
-            [['gender'], 'string'],
+            [['city', 'county', 'country', 'phone_number', 'user_id'], 'required'],
             [['user_id', 'created_at', 'updated_at'], 'integer'],
-            [['profile_id', 'first_name', 'surname'], 'string', 'max' => 255],
+            [['profile_id'], 'string', 'max' => 255],
+            ['phone_number', 'match', 'pattern' => '/^(\+254|0)[1-9]\d{8}$/'],
+            [['city', 'county', 'country'], 'string', 'max' => 20],
             [['profile_id'], 'unique'],
+            ['user_id', 'default', 'value' => Yii::$app->user->id],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
         ];
     }
@@ -62,10 +72,12 @@ class Profile extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'profile_id' => 'Profile ID',
-            'first_name' => 'First Name',
-            'surname' => 'Surname',
             'gender' => 'Gender',
             'user_id' => 'User ID',
+            'phone_number' => 'Phone Number',
+            'city' => 'City',
+            'county' => 'County',
+            'country' => 'Country',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];

@@ -15,7 +15,7 @@ class m231210_141620_create_institution_type_table extends Migration
         $this->createTable('{{%institution_type}}', [
             'id' => $this->primaryKey(),
             'institution_type_id' => $this->string(255)->notNull()->unique(),
-            'name' => $this->integer()->notNull(),
+            'name' => $this->string()->notNull(),
             'created_at' => $this->integer(),
             'updated_at' => $this->integer(),
         ]);

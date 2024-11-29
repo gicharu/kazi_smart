@@ -2,6 +2,8 @@
 
 namespace app\models;
 
+use app\components\UuidBehavior;
+use Yii;
 use yii\base\NotSupportedException;
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveRecord;
@@ -10,8 +12,9 @@ use yii\db\ActiveRecord;
  * This is the model class for table "user".
  *
  * @property int $id
- * @property string $user_id 
- * @property string $username
+ * @property string $user_id
+ * @property string $first_name
+ * @property string $last_name
  * @property string $auth_key
  * @property string $password_hash
  * @property string|null $password_reset_token
@@ -25,14 +28,17 @@ use yii\db\ActiveRecord;
  * @property Profile[] $profiles
  * @property Resume $resume
  */
-
 class User extends ActiveRecord implements \yii\web\IdentityInterface
 {
 
     public function behaviors()
     {
         return [
-            TimestampBehavior::class
+            TimestampBehavior::class,
+            [
+                'class' => UuidBehavior::class,
+                'uuidAttribute' => 'user_id'
+            ]
         ];
     }
 
@@ -40,26 +46,44 @@ class User extends ActiveRecord implements \yii\web\IdentityInterface
     const STATUS_INACTIVE = 9;
     const STATUS_ACTIVE = 10;
 
+    const STATUS_PROFILE = 2;
+
+    const STATUS_RESUME = 3;
+
+    const STATUS_EXPERIENCE = 4;
+
+    const STATUS_EDUCATION = 5;
+
+    const PROFILE_STATUS = [
+        5 => ['status' => 'education', 'step' => 3],
+        4 => ['status' => 'experience', 'step' => 2],
+        3 => ['status' => 'resume', 'step' => 1],
+        2 => ['status' => 'profile', 'step' => 0],
+    ];
+    const VALID_STATUS = [2, 3, 4, 5, 10];
+
     public function rules()
     {
 
         return [
-            [['user_id', 'username', 'auth_key', 'password_hash', 'email', 'created_at', 'updated_at'], 'required'],
+            [['auth_key', 'password_hash', 'email', 'first_name', 'last_name'], 'required'],
             [['status', 'created_at', 'updated_at'], 'integer'],
-            [['user_id', 'username', 'password_hash', 'password_reset_token', 'email', 'verification_token'], 'string', 'max' => 255],
+            [['first_name', 'last_name'], 'string', 'max' => 150],
+            [['user_id', 'password_hash', 'password_reset_token', 'email', 'verification_token'], 'string', 'max' => 255],
             [['auth_key'], 'string', 'max' => 32],
-            [['user_id'], 'unique'],
-            [['username'], 'unique'],
+            // [['user_id'], 'safe'],
+            // [['username'], 'unique'],
             [['email'], 'unique'],
             [['password_reset_token'], 'unique'],
         ];
     }
+
     /**
      * {@inheritdoc}
      */
     public static function findIdentity($id)
     {
-        return static::findOne(['id' => $id, 'status' => self::STATUS_ACTIVE]);
+        return static::findOne(['id' => $id, 'status' => self::VALID_STATUS]);
     }
 
     /**
@@ -76,14 +100,21 @@ class User extends ActiveRecord implements \yii\web\IdentityInterface
      * @param string $username
      * @return static|null
      */
-    public static function findByUsername($username)
-    {
-        return static::findOne(['username' => $username, 'status' => self::STATUS_ACTIVE]);
-    }
+    // public static function findByUsername($username)
+    // {
+    //     return static::findOne(['username' => $username, 'status' => self::STATUS_ACTIVE]);
+    // }
 
     public static function findByEmail($email)
     {
-        return static::findOne(['email' => $email, 'status' => self::STATUS_ACTIVE]);
+        return static::findOne(['email' => $email, 'status' => self::VALID_STATUS]);
+    }
+
+    public static function updateStatus($id, $status) {
+        Yii::$app->db->createCommand()->update('{{%user}}', [
+            'status' => $status
+        ],
+        ['id' => $id])->execute();
     }
 
     /**
@@ -100,7 +131,7 @@ class User extends ActiveRecord implements \yii\web\IdentityInterface
 
         return static::findOne([
             'password_reset_token' => $token,
-            'status' => self::STATUS_ACTIVE,
+            'status' => self::VALID_STATUS,
         ]);
     }
 
@@ -130,7 +161,7 @@ class User extends ActiveRecord implements \yii\web\IdentityInterface
             return false;
         }
 
-        $timestamp = (int) substr($token, strrpos($token, '_') + 1);
+        $timestamp = (int)substr($token, strrpos($token, '_') + 1);
         $expire = \Yii::$app->params['user.passwordResetTokenExpire'];
         return $timestamp + $expire >= time();
     }

@@ -21,9 +21,10 @@ class AppAsset extends AssetBundle
     public $baseUrl = '@web';
     public $css = [
         'css/site.css',
-        'css/style.css',
         'lib/animate/animate.min.css',
-        'lib/owlcarousel/assets/owl.carousel.min.css'
+        'lib/owlcarousel/assets/owl.carousel.min.css',
+        'css/bootstrap.min.css',
+        'css/style.css',
     ];
     public $js = [
         'lib/wow/wow.min.js',

@@ -2,7 +2,7 @@
 
 namespace app\models;
 
-use app\components\UuidBehaviour;
+use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
 
@@ -22,7 +22,7 @@ class SkillsTags extends \yii\db\ActiveRecord
         return [
             TimestampBehavior::class,
             [
-                'class' => UuidBehaviour::class,
+                'class' => UuidBehavior::class,
                 'uuidAttribute' => 'skill_id'
             ]
         ];
@@ -45,6 +45,7 @@ class SkillsTags extends \yii\db\ActiveRecord
             [['created_at', 'updated_at'], 'integer'],
             [['skill_id', 'name', 'slug'], 'string', 'max' => 255],
             [['skill_id'], 'unique'],
+            [['slug'], 'unique', 'skipOnEmpty' => true]
         ];
     }
 

@@ -18,6 +18,9 @@ class m231210_142603_create_resume_table extends Migration
             'resume_id' => $this->string(255),
             'skills' => $this->json()->notNull(),
             'summary' => $this->text()->notNull(),
+            'can_relocate' => $this->boolean()->notNull(),
+            'has_experience' => $this->boolean(),
+            'has_education' => $this->boolean(),
             'created_at' => $this->integer(),
             'updated_at' => $this->integer(),
         ]);

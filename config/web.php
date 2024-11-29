@@ -7,14 +7,18 @@ $config = [
     'id' => 'basic',
     'name' => 'KAZI SMART',
     'basePath' => dirname(__DIR__),
-    'bootstrap' => ['log'],
+    'bootstrap' => [
+        'log'
+    ],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
-        '@npm'   => '@vendor/npm-asset',
+        '@npm' => '@vendor/npm-asset',
     ],
-    // 'classMap' => [
-    //     'yii\bootstrap\ActiveForm' => '@vendor/yiisoft/yii2-bootstrap5/src/ActiveForm.php'
-    // ],
+//    'classMap' => [
+//        'yii\grid\GridView' => '@vendor/kartik-v/yii2-grid/src/GridView.php',
+
+        //     'yii\bootstrap\ActiveForm' => '@vendor/yiisoft/yii2-bootstrap5/src/ActiveForm.php'
+//    ],
     'components' => [
         'request' => [
             // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
@@ -49,17 +53,34 @@ $config = [
             ],
         ],
         'db' => $db,
-        
+
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
                 'signup' => 'site/sign-up',
                 'jobs/index/<page:\d+>' => 'jobs/index', // new rule
-                'job/<id:[\w-]+>' => 'jobs/view'
+                'job/<id:[\w-]+>' => 'jobs/view',
+                'jobs/add-to-cart/<job_id:[\w-]+>' => 'jobs/add-to-cart',
+                '<alias:\w+>' => 'site/<alias>',
+
             ],
         ],
-        
+        'cart' => [
+            'class' => 'yii2mod\cart\Cart',
+            // you can change default storage class as following:
+            'storageClass' => [
+                'class' => 'yii2mod\cart\storage\DatabaseStorage',
+                // you can also override some properties
+                'deleteIfEmpty' => true
+            ]
+        ],
+
+    ],
+    'modules' => [
+        'gridview' => [
+            'class' => '\kartik\grid\Module'
+        ]
     ],
     'params' => $params,
 ];

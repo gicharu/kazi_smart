@@ -11,7 +11,7 @@ use yii\base\Model;
  */
 class SignUpForm extends Model
 {
-    
+
     public $first_name;
     public $last_name;
 
@@ -22,7 +22,7 @@ class SignUpForm extends Model
     public $password;
     public $confirm_password;
 
-    public $terms;
+    public $accept_terms;
 
 
 
@@ -34,15 +34,17 @@ class SignUpForm extends Model
     {
         return [
             [['email', 'password', 'first_name', 'last_name', 'gender', 'confirm_password'], 'required'],
-            ['email', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email'],    
+            ['accept_terms', 'required', 'requiredValue' => 1, 'message' => 'You must accept the terms and conditions'],
+            ['email', 'email'],
+            ['email', 'unique', 'targetClass' => User::class, 'targetAttribute' => 'email'],
             ['password', 'compare', 'compareAttribute' => 'confirm_password'],
         ];
     }
 
-    public function signup() {
+    public function signup()
+    {
         if ($this->validate()) {
             $user = new User();
-            $user->username = $this->email;
             $user->email = $this->email;
             $user->first_name = $this->first_name;
             $user->last_name = $this->last_name;
@@ -51,14 +53,19 @@ class SignUpForm extends Model
             $user->generateAuthKey();
 
             if ($user->save()) {
+                $auth = Yii::$app->authManager;
+                $authorRole = $auth->getRole('ROLE_USER');
+                $auth->assign($authorRole, $user->getId());
                 return true;
             }
+            Yii::$app->session->setFlash('success', 'Error while signing up user please contact support');
+            Yii::error($user->getErrors(), __METHOD__);
         }
 
         return false;
     }
 
-  
 
-   
+
+
 }

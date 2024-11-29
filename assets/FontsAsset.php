@@ -21,7 +21,7 @@ class FontsAsset extends AssetBundle
     public $baseUrl = '@web';
     public $css = [
         // Google fonts
-        'https:://fonts.gstatic.com',
+        '//fonts.gstatic.com',
         '//fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=Inter:wght@700;800&display=swap',
         // Icon fonts
         '//cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css',

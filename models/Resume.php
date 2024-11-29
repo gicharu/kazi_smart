@@ -2,9 +2,10 @@
 
 namespace app\models;
 
-use app\components\UuidBehaviour;
+use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
+use yii\helpers\Json;
 
 /**
  * This is the model class for table "resume".
@@ -14,6 +15,9 @@ use yii\behaviors\TimestampBehavior;
  * @property string|null $resume_id
  * @property string $skills
  * @property string $summary
+ * @property int $can_relocate 
+ * @property int|null $has_experience 
+ * @property int|null $has_education
  * @property int|null $created_at
  * @property int|null $updated_at
  *
@@ -24,11 +28,12 @@ use yii\behaviors\TimestampBehavior;
 class Resume extends \yii\db\ActiveRecord
 {
 
-    public function behaviors() {
+    public function behaviors()
+    {
         return [
             TimestampBehavior::class,
             [
-                'class' => UuidBehaviour::class,
+                'class' => UuidBehavior::class,
                 'uuidAttribute' => 'resume_id'
             ]
         ];
@@ -41,15 +46,27 @@ class Resume extends \yii\db\ActiveRecord
         return 'resume';
     }
 
+    public function beforeValidate() {
+        $this->skills = Json::encode($this->skills);
+        return parent::beforeValidate();
+    }
+
+    public function afterFind()
+    {
+        $this->skills = Json::decode(Json::decode($this->skills));
+        return parent::afterFind();
+    }
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['user_id', 'skills', 'summary'], 'required'],
+            [['user_id', 'skills', 'summary', 'can_relocate'], 'required'],
             [['user_id', 'created_at', 'updated_at'], 'integer'],
-            [['skills', 'summary'], 'string'],
+            [['summary'], 'string'],
+            [['has_experience', 'has_education', 'can_relocate'], 'string', 'max' => 20],
             [['resume_id'], 'string', 'max' => 255],
             [['user_id'], 'unique'],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
@@ -67,6 +84,9 @@ class Resume extends \yii\db\ActiveRecord
             'resume_id' => 'Resume ID',
             'skills' => 'Skills',
             'summary' => 'Summary',
+            'can_relocate' => 'Can Relocate',
+            'has_experience' => 'Has Experience',
+            'has_education' => 'Has Education',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];
@@ -91,6 +111,7 @@ class Resume extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Experience::class, ['resume_id' => 'id']);
     }
+
 
     /**
      * Gets query for [[User]].

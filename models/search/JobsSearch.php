@@ -65,6 +65,8 @@ class JobsSearch extends Jobs
             'updated_at' => $this->updated_at,
         ]);
 
+        $query->orderBy(['published_on' => SORT_DESC]);
+
         $query->andFilterWhere(['like', 'title', $this->title])
             ->andFilterWhere(['like', 'url', $this->url])
             ->andFilterWhere(['like', 'company_name', $this->company_name])

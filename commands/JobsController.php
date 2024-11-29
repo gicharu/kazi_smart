@@ -11,6 +11,7 @@ namespace app\commands;
 use app\models\CronLog;
 use app\models\JobCategories;
 use app\models\Jobs;
+use app\models\SkillsTags;
 use Exception;
 use Yii;
 use yii\console\Controller;
@@ -34,7 +35,7 @@ class JobsController extends Controller
 
     public function init()
     {
-        $this->client =  new Client(['baseUrl' => Yii::$app->params['remotiveURL']]);
+        $this->client = new Client(['baseUrl' => Yii::$app->params['remotiveURL']]);
     }
 
     public function actionIndex()
@@ -63,10 +64,19 @@ class JobsController extends Controller
                 $jobCategories = ArrayHelper::map(JobCategories::find()->select('id, name')->all(), 'name', 'id');
                 $model->job_category_id = isset($jobCategories[$job['category']]) ?
                     $jobCategories[$job['category']] : null;
+                $tags = $model->tags ?? [];
                 $model->tags = json_encode($model->tags);
                 // var_dump($model->attributes, $model->validate(), $model->getErrors());
                 // die;
                 $model->save();
+                if (!empty($tags)) {
+                    foreach ($tags as $tag) {
+                        $tagModel = new SkillsTags();
+                        $tagModel->name = $tag;
+                        $tagModel->slug = strtolower($tag);
+                        $tagModel->save();
+                    }
+                }
             }
             $transaction->commit();
             $logModel = new CronLog();
@@ -78,7 +88,7 @@ class JobsController extends Controller
             $transaction->rollBack();
             $this->stderr('Error while importing jobs');
             return ExitCode::IOERR;
-            
+
         }
 
         Yii::info("Jobs imported successfully");
@@ -108,7 +118,7 @@ class JobsController extends Controller
                 $model->save();
             }
             $transaction->commit();
-            
+
             $logModel = new CronLog();
             $logModel->name = __METHOD__;
             $logModel->description = count($categoriesArray) . ' categories added/updated';

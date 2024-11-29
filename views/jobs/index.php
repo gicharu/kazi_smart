@@ -10,13 +10,17 @@ use yii\widgets\ListView;
 $this->title = 'Jobs';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<?= $this->render('_header'); ?>
 <div class="container-xxl py-5">
     <div class="container">
 
-        <h1><?= Html::encode($this->title) ?></h1>
-
-        <?php // echo $this->render('_search', ['model' => $searchModel]); 
+        <!-- Search Start -->
+        <?php
+        echo $this->render('/jobs/_search', [
+            'model' => $searchModel
+        ]);
         ?>
+        <!-- Search End -->
 
         <?= ListView::widget([
             'dataProvider' => $dataProvider,
@@ -25,7 +29,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'itemView' => '_list_jobs',
             'pager' => [
                 'linkContainerOptions' => [
-                    'class' => 'page-item', 
+                    'class' => 'page-item',
                 ],
                 'linkOptions' => [
                     'class' => 'page-link'

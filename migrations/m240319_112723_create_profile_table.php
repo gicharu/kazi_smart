@@ -19,6 +19,10 @@ class m240319_112723_create_profile_table extends Migration
             'surname' => $this->string()->notNull(),
             'gender' => "ENUM('Male', 'Female') NOT NULL", // Define as ENUM type with check constraint
             'user_id' => $this->integer()->notNull(),
+            'phone_number' => $this->integer(15),
+            'city' => $this->string(20),
+            'county' => $this->string(20),
+            'country' => $this->string(20),
             'created_at' => $this->integer(),
             'updated_at' => $this->integer()
         ]);

@@ -1,5 +1,7 @@
 <?php
 
+use app\components\ZHtml;
+use kartik\helpers\Enum;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
@@ -39,19 +41,19 @@ $this->params['breadcrumbs'][] = $this->title;
                                 <?= $model->candidate_required_location ?>
                             </span>
                             <span class="text-truncate me-3"><i class="far fa-clock text-primary me-2"></i>
-                                <?= $model->job_type ?>
+                                <?= Enum::titleize($model->job_type) ?>
                             </span>
                             <span class="text-truncate me-0"><i class="far fa-money-bill-alt text-primary me-2"></i>
-                                <?= $model->salary ?>
+                                <?= $model->salary == '' ? 'N/A' : $model->salary ?>
                             </span>
                         </div>
                     </div>
 
                     <div class="mb-5">
                         <h4 class="mb-3">Job description</h4>
-                        <p>
-                            <?= $model->description ?>
-                        </p>
+                        <div id="job-desc" class="col jd">
+                            <?= ZHtml::cleanText($model->description) ?>
+                        </div>
                     </div>
 
                     <div class="col-12">
@@ -69,10 +71,10 @@ $this->params['breadcrumbs'][] = $this->title;
                             <?= $model->company_name ?>
                         </p>
                         <p><i class="fa fa-angle-right text-primary me-2"></i>Job Nature:
-                            <?= $model->job_type ?>
+                            <?= Enum::titleize($model->job_type) ?>
                         </p>
                         <p><i class="fa fa-angle-right text-primary me-2"></i>Salary:
-                            <?= $model->salary ?>
+                            <?= $model->salary == '' ? 'N/A' : $model->salary ?>
                         </p>
                         <p><i class="fa fa-angle-right text-primary me-2"></i>Location:
                             <?= $model->candidate_required_location ?>
@@ -91,3 +93,20 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 </div>
+
+<?php
+$linkJs = <<<LJS
+function openLinksInNewTab(elementId) {
+    var textBlock = document.getElementById(elementId);
+    var links = textBlock.getElementsByTagName('a');
+
+    for (var i = 0; i < links.length; i++) {
+        links[i].setAttribute('target', '_blank');
+    }
+}
+
+// Call the function with the ID of the text block
+openLinksInNewTab('job-desc');
+LJS;
+
+$this->registerJs($linkJs, $this::POS_END);

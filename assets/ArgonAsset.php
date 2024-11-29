@@ -22,14 +22,16 @@ class ArgonAsset extends AssetBundle
     public $css = [
         'assets/css/nucleo-icons.css',
         'assets/css/nucleo-svg.css',
-        'assets/css/argon-dashboard.css'
+        'assets/css/argon-dashboard.css',
+        'assets/css/custom.css',
     ];
     public $js = [
         'assets/js/core/popper.min.js',
+        'assets/js/plugins/perfect-scrollbar.min.js',
+        // 'lib/waypoints/waypoints.min.js',
+        // 'lib/owlcarousel/owl.carousel.min.js',
         'assets/js/argon-dashboard.min.js',
-        'lib/waypoints/waypoints.min.js',
-        'lib/owlcarousel/owl.carousel.min.js',
-        'js/main.js'
+        // 'js/main.js'
 
     ];
     public $depends = [
