@@ -12,9 +12,9 @@ class m241108_112411_alter_profile_and_user_table extends Migration
      */
     public function safeUp()
     {
-        $this->dropColumn('{{%profile}}', 'first_name');
-        $this->dropColumn('{{%profile}}', 'surname');
-        $this->alterColumn('{{%profile}}', 'phone', $this->string(15));
+//        $this->dropColumn('{{%profile}}', 'first_name');
+//        $this->dropColumn('{{%profile}}', 'surname');
+        $this->alterColumn('{{%profile}}', 'phone_number', $this->string(15));
         $this->alterColumn('{{%user}}', 'status', $this->integer(6)->defaultValue(\app\models\User::STATUS_PROFILE));
 
     }
