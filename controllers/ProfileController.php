@@ -23,18 +23,21 @@ class ProfileController extends BaseController
         $userId = Yii::$app->user->id;
         $profile = Profile::findOne(['user_id' => $userId]) ?? new Profile();
         $resume = Resume::findOne(['user_id' => $userId]) ?? new Resume();
+
         $selectedSkills = [];
         $selSkills = [];
-        if ($resume) {
+        if (!empty($resume->skills)) {
             $selectedSkills = ArrayHelper::map(SkillsTags::find()
                 ->select('id, name')
                 ->where(['IN', 'id', $resume->skills])
                 ->asArray()
                 ->all(), 'id', 'name');
-        }
-        foreach ($resume->skills as $skill) {
+
+            foreach ($resume->skills as $skill) {
             $selSkills[$skill] = $selectedSkills[$skill];
         }
+        }
+
 //        print_r($selSkills); die;
         $resume->skills = $selSkills;
 //        var_dump($selectedSkills); die;
