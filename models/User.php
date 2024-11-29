@@ -67,6 +67,7 @@ class User extends ActiveRecord implements \yii\web\IdentityInterface
 
         return [
             [['auth_key', 'password_hash', 'email', 'first_name', 'last_name'], 'required'],
+            ['accept_terms', 'required', 'requiredValue' => 1, 'message' => 'You must accept the terms and conditions'],
             [['status', 'created_at', 'updated_at'], 'integer'],
             [['first_name', 'last_name'], 'string', 'max' => 150],
             [['user_id', 'password_hash', 'password_reset_token', 'email', 'verification_token'], 'string', 'max' => 255],

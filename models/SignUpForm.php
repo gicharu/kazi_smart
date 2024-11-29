@@ -49,6 +49,7 @@ class SignUpForm extends Model
             $user->first_name = $this->first_name;
             $user->last_name = $this->last_name;
             $user->gender = $this->gender;
+            $user->accept_terms = $this->accept_terms;
             $user->setPassword($this->password);
             $user->generateAuthKey();
 
