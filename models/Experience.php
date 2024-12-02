@@ -5,6 +5,8 @@ namespace app\models;
 use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
+use yii\helpers\ArrayHelper;
+use yii\helpers\Json;
 
 /**
  * This is the model class for table "experience".
@@ -48,12 +50,12 @@ class Experience extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['experience_id', 'resume_id', 'organization_name', 'from', 'to'], 'required'],
+            [['resume_id', 'organization_name', 'from', 'to', 'skills'], 'required'],
             [['resume_id', 'created_at', 'updated_at'], 'integer'],
-            [['from', 'to'], 'date', 'format' => 'php:m-Y'],
-            ['to', 'date', 'maxString' => date('Y-m-d')],
+            [['from', 'to'], 'date', 'format' => 'php:d-m-Y'],
+            ['to', 'date', 'max' => date('d-m-Y'), 'format' => 'php:d-m-Y'],
+//            ['from', 'compare', 'compareAttribute' => 'to', 'operator' => '<', 'enableClientValidation' => false],
             [['deliverables'], 'string'],
-            ['skills', 'each', 'rule' => ['string']],
             [['experience_id'], 'string', 'max' => 255],
             [['organization_name'], 'string', 'max' => 200],
             [['experience_id'], 'unique'],
@@ -61,9 +63,37 @@ class Experience extends \yii\db\ActiveRecord
         ];
     }
 
-    public function beforeValidate() {
+    public function beforeValidate(): bool
+    {
         $this->skills = json_encode($this->skills);
         return parent::beforeValidate();
+    }
+
+    public function beforeSave($insert): bool
+    {
+        $this->from = date('Y-m-d', strtotime($this->from));
+        $this->to = date('Y-m-d', strtotime($this->to));
+        return parent::beforeSave($insert);
+    }
+
+    public function afterFind(): void
+    {
+        parent::afterFind();
+        $this->skills = Json::decode(Json::decode($this->skills));
+        $selSkills = [];
+        if (!empty($this->skills)) {
+            $selectedSkills = ArrayHelper::map(SkillsTags::find()
+                ->select('id, name')
+                ->where(['IN', 'id', $this->skills])
+                ->asArray()
+                ->all(), 'id', 'name');
+
+            foreach ($this->skills as $skill) {
+                $selSkills[$skill] = $selectedSkills[$skill];
+            }
+        }
+
+        $this->skills = $selSkills;
     }
 
     /**

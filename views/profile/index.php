@@ -20,7 +20,7 @@ use yii\web\JsExpression;
 /** @var yii\web\View $this */
 $this->title = 'My Profile';
 //$profile = new Profile();
-$experienceModel = new Experience();
+//$experienceModel = new Experience();
 echo FormWizard::widget([
     'forceBsVersion' => FormWizard::BS_5,
 //    'enablePersistence' => true,
@@ -211,6 +211,7 @@ echo FormWizard::widget([
                             'language' => [
                                 'errorLoading' => new JsExpression("function () { return 'Waiting for skills...'; }"),
                             ],
+                            'debug' => true,
                             'ajax' => [
                                 'url' => Url::to(['skills/skills-list']),
                                 'dataType' => 'json',
@@ -275,7 +276,7 @@ echo FormWizard::widget([
                     'label' => 'Institution',
                     'options' => [
                         'options' => [
-                            'multiple' => true,
+                            'multiple' => false,
                             'placeholder' => ' Search for college / university ...',
 
                         ],

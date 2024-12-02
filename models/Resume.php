@@ -5,6 +5,7 @@ namespace app\models;
 use app\components\UuidBehavior;
 use Yii;
 use yii\behaviors\TimestampBehavior;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Json;
 
 /**
@@ -51,10 +52,24 @@ class Resume extends \yii\db\ActiveRecord
         return parent::beforeValidate();
     }
 
-    public function afterFind()
+    public function afterFind(): void
     {
+        parent::afterFind();
         $this->skills = Json::decode(Json::decode($this->skills));
-        return parent::afterFind();
+        $selSkills = [];
+        if (!empty($this->skills)) {
+            $selectedSkills = ArrayHelper::map(SkillsTags::find()
+                ->select('id, name')
+                ->where(['IN', 'id', $this->skills])
+                ->asArray()
+                ->all(), 'id', 'name');
+
+            foreach ($this->skills as $skill) {
+                $selSkills[$skill] = $selectedSkills[$skill];
+            }
+        }
+
+        $this->skills = $selSkills;
     }
 
     /**

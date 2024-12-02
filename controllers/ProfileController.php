@@ -24,25 +24,19 @@ class ProfileController extends BaseController
         $profile = Profile::findOne(['user_id' => $userId]) ?? new Profile();
         $resume = Resume::findOne(['user_id' => $userId]) ?? new Resume();
 
-        $selectedSkills = [];
-        $selSkills = [];
-        if (!empty($resume->skills)) {
-            $selectedSkills = ArrayHelper::map(SkillsTags::find()
-                ->select('id, name')
-                ->where(['IN', 'id', $resume->skills])
-                ->asArray()
-                ->all(), 'id', 'name');
 
-            foreach ($resume->skills as $skill) {
-            $selSkills[$skill] = $selectedSkills[$skill];
+        $experienceModel = new Experience();
+        $educationModel = new Education();
+        if($resume->id) {
+            $experienceArray = Experience::findAll(['resume_id' => $resume->id]);
+            $educationArray = Education::findAll(['resume_id' => $resume->id]);
+            if(!empty($experienceArray)) {
+                $experienceModel = $experienceArray;
+            }
+            if(!empty($educationArray)) {
+                $educationModel = $educationArray;
+            }
         }
-        }
-
-//        print_r($selSkills); die;
-        $resume->skills = $selSkills;
-//        var_dump($selectedSkills); die;
-        $experienceModel = $resume->resume_id ? Experience::findAll(['resume_id' => $resume->resume_id]) : new Experience();
-        $educationModel = $resume->resume_id ? Education::findAll(['resume_id' => $resume->resume_id]) : new Education();
 
         if ($this->request->isPost) {
             $transaction = \Yii::$app->db->beginTransaction();
@@ -60,14 +54,17 @@ class ProfileController extends BaseController
 
                     $experienceCount = count($this->request->post()['Experience']);
                     if ($experienceCount > 0) {
-                        $experienceModel->resume_id = $resume->id;
-                        $experience = array_fill(0, ($experienceCount - 1), $experienceModel);
+                        $expModel = new Experience();
+                        $expModel->resume_id = $resume->id;
+                        $experience = array_fill(0, $experienceCount, $expModel);
                         ActiveRecord::loadMultiple($experience, $this->request->post(), 'Experience');
                         if (ActiveRecord::validateMultiple($experience)) {
                             foreach ($experience as $exp) {
                                 $result = $exp->save();
-                                User::updateStatus($userId, User::STATUS_EDUCATION);
 
+                            }
+                            if ($result) {
+                                User::updateStatus($userId, User::STATUS_EDUCATION);
                             }
 
                         }
@@ -75,9 +72,12 @@ class ProfileController extends BaseController
                     }
                     $educationCount = count($this->request->post()['Education']);
                     if ($educationCount > 0) {
-                        $educationModel->resume_id = $resume->id;
-                        $education = array_fill(0, ($educationCount - 1), $educationModel);
+                        $eduModel = new Education();
+                        $eduModel->resume_id = $resume->id;
+                        $education = array_fill(0, $educationCount, $eduModel);
                         ActiveRecord::loadMultiple($education, $this->request->post(), 'Education');
+//                        var_dump(ActiveRecord::validateMultiple($education), $education[0]->attributes, $education[0]->getErrors()); die;
+
                         if (ActiveRecord::validateMultiple($education)) {
                             foreach ($education as $exp) {
                                 $result = $exp->save();
@@ -106,7 +106,7 @@ class ProfileController extends BaseController
         $step = \Yii::$app->user->identity->status;
 
         return $this->render('index', compact('profile', 'resume',
-            'experienceModel', 'educationModel', 'step', 'selectedSkills'));
+            'experienceModel', 'educationModel', 'step'));
     }
 
 }

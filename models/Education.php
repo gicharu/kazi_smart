@@ -49,15 +49,21 @@ class Education extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['education_id', 'resume_id', 'from', 'to'], 'required'],
+            [['institution_id', 'resume_id', 'from', 'to'], 'required'],
             [['resume_id', 'institution_id', 'created_at', 'updated_at'], 'integer'],
-            [['from', 'to'], 'safe'],
-            [['education_id'], 'string', 'max' => 255],
+            [['from', 'to'], 'date', 'format' => 'php:d-m-Y'],
             [['fos', 'level'], 'string', 'max' => 100],
             [['education_id'], 'unique'],
             [['institution_id'], 'exist', 'skipOnError' => true, 'targetClass' => Institution::class, 'targetAttribute' => ['institution_id' => 'id']],
             [['resume_id'], 'exist', 'skipOnError' => true, 'targetClass' => Resume::class, 'targetAttribute' => ['resume_id' => 'id']],
         ];
+    }
+
+    public function beforeSave($insert): bool
+    {
+        $this->from = date('Y-m-d', strtotime($this->from));
+        $this->to = date('Y-m-d', strtotime($this->to));
+        return parent::beforeSave($insert);
     }
 
     /**
