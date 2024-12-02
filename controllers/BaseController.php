@@ -16,11 +16,15 @@ class BaseController extends Controller
             return false;
         }
         $controllerAction = "{$this->id}/{$this->action->id}";
-        $profileIncomplete = array_keys(User::PROFILE_STATUS);
         $profileControllerActions = array_flip(['profile/index', 'skills/skills-list', 'institution/list']);
-        if(!Yii::$app->user->isGuest && !isset($profileControllerActions[$controllerAction]) && isset($profileIncomplete[Yii::$app->user->identity->status])){
-            Yii::$app->session->setFlash('warning', 'Complete your profile to get a better experience');
-            return $this->redirect('/profile/index');
+        if(isset($profileControllerActions[$controllerAction])) {
+            return true;
+        }
+        $profileIncomplete = array_keys(User::PROFILE_STATUS);
+        $profileStatus = Yii::$app->user->identity->status;
+        if(!Yii::$app->user->isGuest && Yii::$app->user->identity->status != User::STATUS_ACTIVE){
+            Yii::$app->session->addFlash('warning', 'Complete your profile to get a better experience');
+            return $this->redirect(['/profile/index', '#' => 'step-' . User::PROFILE_STATUS[$profileStatus]['step']]);
         }
         return true;
     }
