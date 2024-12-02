@@ -54,6 +54,7 @@ class User extends ActiveRecord implements \yii\web\IdentityInterface
 
     const STATUS_EDUCATION = 5;
 
+
     const PROFILE_STATUS = [
         5 => ['status' => 'education', 'step' => 3],
         4 => ['status' => 'experience', 'step' => 2],
