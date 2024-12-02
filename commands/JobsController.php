@@ -62,8 +62,7 @@ class JobsController extends Controller
                 $model->setAttributes($job);
                 $model->published_on = strtotime($job['publication_date']);
                 $jobCategories = ArrayHelper::map(JobCategories::find()->select('id, name')->all(), 'name', 'id');
-                $model->job_category_id = isset($jobCategories[$job['category']]) ?
-                    $jobCategories[$job['category']] : null;
+                $model->job_category_id = $jobCategories[$job['category']] ?? null;
                 $tags = $model->tags ?? [];
                 $model->tags = json_encode($model->tags);
 //                 var_dump($model->attributes, $model->validate(), $model->getErrors());
