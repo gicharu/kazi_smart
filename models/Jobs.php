@@ -71,11 +71,9 @@ class Jobs extends \yii\db\ActiveRecord implements CartItemInterface
     public function rules()
     {
         return [
-            [['job_id'], 'required'],
             [['job_category_id', 'published_on', 'created_at', 'updated_at'], 'integer'],
             [['tags', 'description'], 'string'],
-            [['job_id', 'local_id', 'title', 'url', 'company_name', 'company_logo', 'job_type', 'candidate_required_location', 'salary'], 'string', 'max' => 255],
-            [['job_id'], 'unique'],
+            [['local_id', 'title', 'url', 'company_name', 'company_logo', 'job_type', 'candidate_required_location', 'salary'], 'string', 'max' => 255],
             [['job_category_id'], 'exist', 'skipOnError' => true, 'targetClass' => JobCategories::class, 'targetAttribute' => ['job_category_id' => 'id']],
         ];
     }

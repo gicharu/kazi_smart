@@ -66,8 +66,8 @@ class JobsController extends Controller
                     $jobCategories[$job['category']] : null;
                 $tags = $model->tags ?? [];
                 $model->tags = json_encode($model->tags);
-                // var_dump($model->attributes, $model->validate(), $model->getErrors());
-                // die;
+//                 var_dump($model->attributes, $model->validate(), $model->getErrors());
+//                 die;
                 $model->save();
                 if (!empty($tags)) {
                     foreach ($tags as $tag) {
