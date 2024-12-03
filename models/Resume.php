@@ -28,6 +28,7 @@ use yii\helpers\Json;
  */
 class Resume extends \yii\db\ActiveRecord
 {
+    public $skillArray;
 
     public function behaviors()
     {
@@ -48,6 +49,7 @@ class Resume extends \yii\db\ActiveRecord
     }
 
     public function beforeValidate() {
+//        var_dump($this->attributes, $_POST); die;
         $this->skills = Json::encode($this->skills);
         return parent::beforeValidate();
     }
@@ -68,8 +70,8 @@ class Resume extends \yii\db\ActiveRecord
                 $selSkills[$skill] = $selectedSkills[$skill];
             }
         }
-
-        $this->skills = $selSkills;
+        $this->skillArray = $selSkills;
+//        var_dump($this->skills); die;
     }
 
     /**

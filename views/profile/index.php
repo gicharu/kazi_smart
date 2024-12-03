@@ -5,6 +5,7 @@
  * @var $experienceModel Experience | Experience[]
  * @var $educationModel  Education | Education[]
  */
+
 use app\components\ZHtml;
 use app\models\Education;
 use app\models\Experience;
@@ -65,14 +66,15 @@ echo FormWizard::widget([
                 'skills' => [
                     'widget' => Select2::class,
                     'options' => [
+                        'data' => $resume->skillArray,
                         'options' => [
                             'multiple' => true,
                             'placeholder' => ' Search for skills ...',
-//                            'data' => $selectedSkills
 
                         ],
                         'pluginOptions' => [
                             'allowClear' => true,
+                            'debug' => true,
                             'minimumInputLength' => 3,
                             'language' => [
                                 'errorLoading' => new JsExpression("function () { return 'Waiting for skills...'; }"),
@@ -146,6 +148,7 @@ echo FormWizard::widget([
             'type' => FormWizard::STEP_TYPE_TABULAR,
             'formInfoText' => 'Ensure the information given is truthful and accurate',
             'fieldConfig' => [
+                  
                 'organization_name' => [
                     'labelOptions' => [
                         'label' => 'Company Name',
@@ -155,21 +158,22 @@ echo FormWizard::widget([
                 'from' => [
                     'widget' => DatePicker::class, //widget class name
                     'options' => [ // you will pass the widget options here
+                        'type' => DatePicker::TYPE_INPUT,
                         'options' => [
                             'placeholder' => 'From date',
-                            // 'id' => 'my-datepicker',
                             'class' => 'form-control'
                         ],
                         'pluginOptions' => [
                             'autoclose' => true,
-                            'format' => 'dd-mm-yyyy'
+                            'format' => 'dd-mm-yyyy',
                         ],
 
                     ],
                     'tabularEvents' => [
                         'afterInsert' => "function(event,params){
-            let element=$(this).find('.field-experience-'+params.rowIndex+'-from input');
-            element.kvDatepicker('update', '');
+            let element=$(this).find('.field-experience-'+params.rowIndex+'-from > .krajee-datepicker');
+            element.removeClass(\"hasDatepicker\");
+            element.kvDatepicker({\"format\":\"dd-mm-yyyy\"});
         }"
                     ]
                 ],
@@ -192,14 +196,17 @@ echo FormWizard::widget([
                     ],
                     'tabularEvents' => [
                         'afterInsert' => "function(event,params){
-            let element=$(this).find('.field-experience-'+params.rowIndex+'-to input');
-            element.kvDatepicker('update', '');
+            let element=$(this).find('.field-experience-'+params.rowIndex+'-to > .krajee-datepicker');
+            element.removeClass(\"hasDatepicker\");
+            element.kvDatepicker({\"format\":\"dd-mm-yyyy\"});
         }"
                     ]
                 ],
                 'skills' => [
                     'widget' => Select2::class,
                     'options' => [
+                        // TODO: optimize this
+                        'data' => ArrayHelper::map(\app\models\SkillsTags::find()->asArray()->all(), 'id', 'name'),
                         'options' => [
                             'multiple' => true,
                             'placeholder' => ' Search for skills ...',
@@ -275,6 +282,7 @@ echo FormWizard::widget([
                     'widget' => Select2::class,
                     'label' => 'Institution',
                     'options' => [
+                        'data' => ArrayHelper::map(\app\models\Institution::find()->asArray()->all(), 'id', 'name'),
                         'options' => [
                             'multiple' => false,
                             'placeholder' => ' Search for college / university ...',
@@ -296,6 +304,44 @@ echo FormWizard::widget([
                             'templateSelection' => new JsExpression('function (skill) { return skill.text; }'),
                         ],
                     ],
+                    'tabularEvents' => [
+                        'beforeClone' => "function(event, params){
+                                let element = $(this);
+                                element.select2('destroy');
+                            }",
+                        "afterClone" => "function(event, params){
+                                let element = $(this);
+                                let elementId = element.attr('id');
+                                let dataKrajee = eval(element.data('krajee-select2'));
+                                let dataSelect2Options = element.data('s2-options');
+                                $.when(element.select2(dataKrajee)).done(initS2Loading(elementId, dataSelect2Options));
+                            }",
+                        "afterInsert" => "function(event,params){
+                                let selectElement = $(this).find('.field-education-'+params.rowIndex+'-institution_id > select');
+                                let dataKrajee = eval(selectElement.data('krajee-select2'));
+
+                                //update the dataset attribute to the
+                                if (typeof selectElement[0].dataset.select2Id !== 'undefined') {
+    
+                                    //get the old dataset which has the old id of the input the select2 is bind to 
+                                    let oldDataSelect2Id = selectElement[0].dataset.select2Id;
+    
+                                    //delete the old dataset
+                                    delete selectElement[0].dataset.select2Id;
+    
+                                    //add the new dataselect pointing to the new id of the cloned element
+                                    let newDataSelect2Id = oldDataSelect2Id.replace(
+                                          /\-([\d]+)\-/,
+                                          '-' + parseInt(params.rowIndex) + '-'
+                                    );
+
+                                    //add the new dataset with the new cloned input id 
+                                    selectElement[0].dataset.select2Id= newDataSelect2Id;
+                                }
+                                selectElement.select2(dataKrajee);
+                            }"
+
+                    ],
 
                 ],
                 'from' => [
@@ -315,8 +361,9 @@ echo FormWizard::widget([
                     ],
                     'tabularEvents' => [
                         'afterInsert' => "function(event,params){
-            let element=$(this).find('.field-education-'+params.rowIndex+'-from input');
-            element.kvDatepicker('update', '');
+            let element=$(this).find('.field-education-'+params.rowIndex+'-from > .krajee-datepicker');
+            element.removeClass(\"hasDatepicker\");
+            element.kvDatepicker({\"format\":\"dd-mm-yyyy\"});
         }"
                     ]
 
@@ -338,8 +385,9 @@ echo FormWizard::widget([
                     ],
                     'tabularEvents' => [
                         'afterInsert' => "function(event,params){
-            let element=$(this).find('.field-education-'+params.rowIndex+'-to input');
-            element.kvDatepicker('update', '');
+            let element=$(this).find('.field-education-'+params.rowIndex+'-to > .krajee-datepicker');
+            element.removeClass(\"hasDatepicker\");
+            element.kvDatepicker({\"dateFormat\":\"dd-mm-yyyy\"});
         }"
                     ]
                 ],

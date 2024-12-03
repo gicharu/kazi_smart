@@ -41,7 +41,6 @@ class ProfileController extends BaseController
         if ($this->request->isPost) {
             $transaction = \Yii::$app->db->beginTransaction();
             try {
-                $result = true;
                 $profile->user_id = $userId;
                 if ($profile->load($this->request->post()) && $profile->validate()) {
                     $result = $profile->save();
@@ -81,7 +80,6 @@ class ProfileController extends BaseController
                         if (ActiveRecord::validateMultiple($education)) {
                             foreach ($education as $exp) {
                                 $result = $exp->save();
-                                User::updateStatus($userId, User::STATUS_ACTIVE);
 
                             }
 
@@ -90,9 +88,11 @@ class ProfileController extends BaseController
                     }
                     if ($result) {
                         $transaction->commit();
+                        User::updateStatus($userId, User::STATUS_ACTIVE);
                         Yii::$app->session->setFlash('success', 'Profile saved successfully.');
                         return $this->redirect(['dashboard/index']);
                     }
+                    throw new \Exception('Profile saving failed.');
                 }
 
 
@@ -102,6 +102,7 @@ class ProfileController extends BaseController
                 Yii::$app->session->setFlash('error', 'An error occurred while saving your profile, contact the administrator');
             }
         }
+
 
         $step = \Yii::$app->user->identity->status;
 

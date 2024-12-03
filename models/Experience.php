@@ -27,6 +27,8 @@ use yii\helpers\Json;
 class Experience extends \yii\db\ActiveRecord
 {
 
+    public $expSkills;
+
     public function behaviors() {
         return [
             TimestampBehavior::class,
@@ -93,7 +95,10 @@ class Experience extends \yii\db\ActiveRecord
             }
         }
 
-        $this->skills = $selSkills;
+        $this->expSkills = $selSkills;
+
+        $this->from = date('d-m-Y', strtotime($this->from));
+        $this->to = date('d-m-Y', strtotime($this->to));
     }
 
     /**
